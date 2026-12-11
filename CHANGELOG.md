@@ -3,6 +3,13 @@
 The notable changes of each release of the Arcweave Godot Plugin. Earlier releases are described in their
 [GitHub releases](https://github.com/arcweave/arcweave-godot-plugin/releases).
 
+## Unreleased
+
+### Fixed
+
+- Saving an ArcweaveAsset no longer logs `"_get_property_list()" should return "Array[Dictionary]", not "Array"` in
+  Godot 4.7, eg. when initializing it in the inspector, or saving it with `ResourceSaver.save()` after a refresh.
+
 ## 3.2.0
 
 ### Upgrading from 3.1
