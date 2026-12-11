@@ -20,6 +20,8 @@ func Run() -> int:
 		"test_key_precedence",
 		"test_new_resources_do_not_save_a_key",
 		"test_legacy_key_is_loaded_and_kept_when_saved",
+		"test_property_list_is_typed",
+		"test_saving_logs_no_errors",
 		"test_move_legacy_key_to_user_settings",
 		"test_move_keeps_an_existing_key",
 		"test_refresh_uses_the_explicit_key",
@@ -137,6 +139,27 @@ func test_legacy_key_is_loaded_and_kept_when_saved():
 	_check(not empty.has_legacy_api_key(), "an empty key is not a legacy key")
 	ResourceSaver.save(empty, empty.resource_path)
 	_check(not "api_key" in _read(empty.resource_path), "an empty key is not saved")
+	return true
+
+# Godot 4.7 logs an error when _get_property_list() returns an untyped Array, eg. when the resource is saved
+func test_property_list_is_typed():
+	for key in ["", "legacy-key"]:
+		var asset = ArcweaveAsset.new()
+		asset.set("api_key", key)
+		var properties = asset._get_property_list()
+		_check(properties.is_typed() and properties.get_typed_builtin() == TYPE_DICTIONARY,
+			"the property list is an Array[Dictionary] " + ("with" if key else "without") + " a legacy key")
+	return true
+
+# Some errors are printed only once per process, so the assets are saved in a new process whose whole output is checked
+func test_saving_logs_no_errors():
+	var output = []
+	var arguments = ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tests/save_assets.gd"]
+	var exit_code = OS.execute(OS.get_executable_path(), arguments, output, true)
+	var text = "\n".join(output)
+	_check_eq(0, exit_code, "exit code")
+	_check("Saved 4 assets" in text, "the assets are saved and loaded, output:\n" + text)
+	_check(not "ERROR" in text, "saving logs no errors, output:\n" + text)
 	return true
 
 
